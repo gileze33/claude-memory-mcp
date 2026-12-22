@@ -8,7 +8,8 @@ import tar from "tar-stream";
 import { createGunzip } from "zlib";
 import { Readable } from "stream";
 
-const GITHUB_API = "https://api.github.com";
+// Overridable for GitHub Enterprise Server and for tests.
+const GITHUB_API = (process.env.GITHUB_API_URL || "https://api.github.com").replace(/\/+$/, "");
 
 /** Directories to exclude from search and tree listings */
 const EXCLUDED_PREFIXES = [".obsidian/"];

@@ -2,6 +2,8 @@
 
 A remote MCP server that gives Claude persistent memory across all surfaces — mobile app, desktop app, Cowork, and Claude Code. Deployed on Vercel, backed by a GitHub repo of markdown files that you can edit locally with any text editor.
 
+This is an independent project. It is not affiliated with or endorsed by Anthropic.
+
 ## Architecture
 
 ```
@@ -63,6 +65,7 @@ Go to your project settings in the Vercel dashboard and add:
 | `RESEND_API_KEY` | [Resend](https://resend.com) API key, used to email the sign-in code |
 | `BASE_URL` | Optional. Public URL of the server. Defaults to Vercel's production domain (`VERCEL_PROJECT_PRODUCTION_URL`); required when hosting anywhere else |
 | `ALLOWED_REDIRECT_URIS` | Optional. Comma-separated exact OAuth redirect URIs. Defaults to Claude's connector callback |
+| `GITHUB_API_URL` | Optional. GitHub API base URL, for GitHub Enterprise Server. Defaults to `https://api.github.com` |
 | `ALLOW_LOOPBACK_REDIRECT` | Optional. Set to `false` to refuse `http://localhost:<port>/callback` (used by Claude Code) |
 
 Signing in: Claude opens the authorize page, a one-time code is emailed to the vault owner, and the code is typed into that page. Access is only granted to the browser that started the flow.
@@ -94,6 +97,9 @@ Add to `~/.config/claude/claude_desktop_config.json`:
   }
 }
 ```
+
+**Other MCP clients:**
+The server speaks standard MCP with OAuth 2.1 and PKCE, but has only been tested with Claude. Another client needs two things: its OAuth callback URL added to `ALLOWED_REDIRECT_URIS`, and support for a pre-set client ID, since the server does not offer dynamic client registration.
 
 ## Vault Structure
 
@@ -134,6 +140,15 @@ To manually sync:
 cd ~/Documents/claude-memory
 git pull && git add -A && git commit -m "manual sync" && git push
 ```
+
+## Development
+
+```bash
+npm install
+npm test
+```
+
+`npm test` builds the app and runs the test suite against it. The tests start the built server with local stand-ins for the email and GitHub APIs, so they need no accounts, secrets or network access. To re-run the tests without rebuilding, use `npm run test:only`.
 
 ## Security Notes
 
